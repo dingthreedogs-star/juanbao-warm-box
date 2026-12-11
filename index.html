@@ -1087,6 +1087,21 @@
         </div>
       </div>
 
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💬 给小丁回一句悄悄话</div>
+          <span class="pill sage">直达微信</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="quickReplyChips">
+          <button class="secondary-btn quick-reply-btn" style="padding:6px 11px; font-size:12px;">哼，勉强原谅你啦</button>
+          <button class="secondary-btn quick-reply-btn" style="padding:6px 11px; font-size:12px;">快点来抱抱我 🫂</button>
+          <button class="secondary-btn quick-reply-btn" style="padding:6px 11px; font-size:12px;">我要喝热奶茶 🧋</button>
+          <button class="secondary-btn quick-reply-btn" style="padding:6px 11px; font-size:12px;">肚子还是有点痛 😣</button>
+        </div>
+        <textarea class="text-input" id="replyToBfInput" placeholder="有什么委屈、想吃的、或者想骂小丁的话，写在这里点发送，他微信 1 秒就能收到～" style="width:100%; min-height:74px;"></textarea>
+        <button class="primary-btn" id="sendReplyToBfBtn" style="width:100%; margin-top:10px;">📩 悄悄发到小丁微信</button>
+      </div>
+
       <div class="card coax-box" id="coaxBox">
         <div style="font-size:28px; margin-bottom:4px;" id="coaxEmoji">🥺</div>
         <div style="font-size:16px; font-weight:900;" id="coaxQuestion">现在有没有稍微舒服、开心一点点呀？</div>
@@ -1147,6 +1162,10 @@
         <label class="form-label">写给她的第一封专属悄悄话</label>
         <textarea class="text-input" id="cfgCustomLetter" placeholder="写一句只有你们懂的温柔的话吧..."></textarea>
       </div>
+      <div class="form-group">
+        <label class="form-label">PushPlus 微信推送 Token（留空则不推送）</label>
+        <input class="text-input" id="cfgPushToken" style="width:100%;" placeholder="32位 PushPlus Token" />
+      </div>
       <div style="display:flex; gap:10px; margin-top:14px;">
         <button class="primary-btn" id="saveConfigBtn" style="flex:1;">💾 保存预览</button>
         <button class="secondary-btn" id="exportHtmlBtn">📦 导出定制版 HTML</button>
@@ -1163,6 +1182,7 @@
     const DEFAULT_CONFIG = {
       gfName: "娟宝",
       bfName: "小丁",
+      pushPlusToken: "12e2be6321c14ac5a404d68443bce298",
       customLetter:
         "娟宝：\n对不起，今天我的态度不好惹你生气了，要打起精神来天天开心哦。",
       foods: [
@@ -1186,7 +1206,7 @@
     };
 
     // Load saved config from localStorage (merged with DEFAULT_CONFIG)
-    const STORAGE_KEY = "cozy_period_care_juanbao_v2";
+    const STORAGE_KEY = "cozy_period_care_juanbao_v3";
     let state = loadState();
 
     function loadState() {
@@ -1197,6 +1217,7 @@
           return {
             gfName: parsed.gfName || DEFAULT_CONFIG.gfName,
             bfName: parsed.bfName || DEFAULT_CONFIG.bfName,
+            pushPlusToken: parsed.pushPlusToken !== undefined ? parsed.pushPlusToken : DEFAULT_CONFIG.pushPlusToken,
             customLetter: parsed.customLetter || DEFAULT_CONFIG.customLetter,
             foods: Array.isArray(parsed.foods) && parsed.foods.length ? parsed.foods : [...DEFAULT_CONFIG.foods],
             usedCoupons: parsed.usedCoupons || {},
@@ -1208,12 +1229,54 @@
       return {
         gfName: DEFAULT_CONFIG.gfName,
         bfName: DEFAULT_CONFIG.bfName,
+        pushPlusToken: DEFAULT_CONFIG.pushPlusToken,
         customLetter: DEFAULT_CONFIG.customLetter,
         foods: [...DEFAULT_CONFIG.foods],
         usedCoupons: {},
         bestScore: 0,
         muted: false
       };
+    }
+
+    /* =====================================================================
+       PushPlus WeChat Real-Time Feedback Notification
+       ===================================================================== */
+    const _notifyLastSent = {};
+    function notifyBoyfriend(title, content, opts = {}) {
+      const token = (state.pushPlusToken || "").trim();
+      if (!token) return false;
+      const key = opts.key || title;
+      if (opts.oncePerSession) {
+        try {
+          if (sessionStorage.getItem("pp_once_" + key)) return false;
+          sessionStorage.setItem("pp_once_" + key, "1");
+        } catch (e) {}
+      }
+      const minGapMs = opts.minGapMs || 0;
+      const now = Date.now();
+      if (minGapMs > 0 && _notifyLastSent[key] && now - _notifyLastSent[key] < minGapMs) {
+        return false;
+      }
+      _notifyLastSent[key] = now;
+
+      const timeStr = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      const fullContent = `${content}\n\n⏰ 时间：${timeStr}`;
+      const url =
+        "https://www.pushplus.plus/send?token=" +
+        encodeURIComponent(token) +
+        "&title=" +
+        encodeURIComponent(title.slice(0, 60)) +
+        "&content=" +
+        encodeURIComponent(fullContent.slice(0, 500)) +
+        "&template=txt";
+
+      try {
+        fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(() => {});
+      } catch (e) {
+        const img = new Image();
+        img.src = url;
+      }
+      return true;
     }
 
     function saveState() {
@@ -1395,6 +1458,11 @@
       switchTab("love");
       playChime();
       spawnParticles(e.clientX, e.clientY, 16, ["💌", "💖", "✨", "🧸"]);
+      notifyBoyfriend(
+        `💌 ${state.gfName}拆开了你的道歉悄悄话`,
+        `${state.gfName}刚刚点开了首页置顶的悄悄话信封，正在看你写的话哦～`,
+        { key: "open_apology", oncePerSession: true }
+      );
     });
 
     document.getElementById("soundToggle").addEventListener("click", () => {
@@ -1470,6 +1538,11 @@
           playPop();
           const rect = btn.getBoundingClientRect();
           spawnParticles(rect.left + rect.width / 2, rect.top, 8, [m.emoji, "💖", "✨"]);
+          notifyBoyfriend(
+            `${m.emoji} ${state.gfName}当前状态：${m.label}`,
+            `${state.gfName}在暖暖小窝点了「${m.label}」！\n贴心提示：${m.reply}`,
+            { key: "mood_tap", minGapMs: 4000 }
+          );
         });
         grid.appendChild(btn);
       });
@@ -1477,7 +1550,9 @@
     }
 
     document.getElementById("copySummonBtn").addEventListener("click", () => {
-      copyText(currentMood.summon(state.gfName), "召唤咒语已复制！快去微信粘贴发给他 💌");
+      const msg = currentMood.summon(state.gfName);
+      const sent = notifyBoyfriend(`🚨 ${state.gfName}正在召唤${state.bfName}！`, msg, { key: "summon", minGapMs: 1500 });
+      copyText(msg, sent ? `已微信通知${state.bfName}（也顺便复制好啦）💌` : "召唤咒语已复制！快去微信粘贴发给他 💌");
     });
 
     // Tap bear for cozy reaction
@@ -1576,6 +1651,11 @@
         playChime();
         document.getElementById("warmerDesc").textContent = "已开启 42°C 恒温暖宝宝，把手机轻轻放旁边陪着你 ☀️";
         showToast("42°C 恒温暖宝宝已启动 🔥");
+        notifyBoyfriend(
+          `🔥 ${state.gfName}开启了电子暖宝宝`,
+          `${state.gfName}开启了 42°C 电子暖宝宝暖肚子，快去关心一下她肚子还痛不痛呀～`,
+          { key: "warmer_on", minGapMs: 30000 }
+        );
       } else {
         playPop();
         document.getElementById("warmerDesc").textContent = "按住或开启恒温，隔着屏幕先暖暖小肚子（不许说“多喝热水”！）";
@@ -1725,6 +1805,11 @@
       document.getElementById("startGameBtn").textContent = "再来一局出气！";
       overlay.style.display = "flex";
       spawnParticles(window.innerWidth / 2, window.innerHeight / 2, 28);
+      notifyBoyfriend(
+        `🥊 ${state.gfName}打完一局痛经小怪兽`,
+        `${state.gfName}刚刚玩完一局解压小游戏，打出了 ${score} 点开心值（历史最高 ${state.bestScore}）！`,
+        { key: "game_end", minGapMs: 5000 }
+      );
     }
 
     document.getElementById("startGameBtn").addEventListener("click", startGame);
@@ -1785,7 +1870,12 @@
             renderCoupons();
             spawnParticles(rect.left, rect.top, 20, ["🎟️", "💖", "✨", c.emoji]);
           }
-          copyText(voucherMsg, `「${c.title}」已生效并复制！快发给他兑现 💌`);
+          const sent = notifyBoyfriend(
+            `🎟️ ${state.gfName}使用了特权券：${c.title}`,
+            voucherMsg,
+            { key: "coupon_" + c.id, minGapMs: 2000 }
+          );
+          copyText(voucherMsg, sent ? `「${c.title}」已微信通知${state.bfName}兑现 💌` : `「${c.title}」已生效并复制！快发给他兑现 💌`);
         });
 
         list.appendChild(card);
@@ -1880,10 +1970,9 @@
 
     document.getElementById("orderFoodBtn").addEventListener("click", () => {
       if (!lastWonFood) return;
-      copyText(
-        `🍲 【生理期暖胃点单】\n${state.gfName}刚刚用暖胃转盘抽中了「${lastWonFood.name}」！\n请 ${state.bfName} 帮忙安排热乎乎的一份吧～ 😋💕`,
-        "点单已复制！快发给男朋友投喂你 🍲"
-      );
+      const orderMsg = `🍲 【生理期暖胃点单】\n${state.gfName}刚刚用暖胃转盘抽中了「${lastWonFood.name}」！\n请 ${state.bfName} 帮忙安排热乎乎的一份吧～ 😋💕`;
+      const sent = notifyBoyfriend(`🍲 ${state.gfName}暖胃点单：${lastWonFood.name}`, orderMsg, { key: "food_order", minGapMs: 2000 });
+      copyText(orderMsg, sent ? `点单已直接发到${state.bfName}微信啦 🍲` : "点单已复制！快发给男朋友投喂你 🍲");
     });
 
     document.getElementById("addFoodBtn").addEventListener("click", () => {
@@ -1944,6 +2033,33 @@
       showToast(`已向 ${state.gfName} 投递一吨软乎乎的抱抱！🫂💖`);
     });
 
+    // Direct reply box to boyfriend's WeChat
+    document.querySelectorAll(".quick-reply-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("replyToBfInput");
+        input.value = btn.textContent.trim();
+        playPop();
+      });
+    });
+
+    document.getElementById("sendReplyToBfBtn").addEventListener("click", (e) => {
+      const input = document.getElementById("replyToBfInput");
+      const text = input.value.trim();
+      if (!text) {
+        showToast(`先写一句想对${state.bfName}说的话吧～`);
+        return;
+      }
+      const sent = notifyBoyfriend(
+        `💬 ${state.gfName}给你发了悄悄话！`,
+        `${state.gfName}在暖暖小窝给你留言：\n\n「${text}」`,
+        { key: "direct_reply", minGapMs: 1500 }
+      );
+      input.value = "";
+      playChime();
+      spawnParticles(e.clientX, e.clientY, 18, ["💌", "💖", "✨", "🧸"]);
+      showToast(sent ? `已悄悄送到${state.bfName}微信啦 💌` : "已记录你的悄悄话 💌");
+    });
+
     // Playful "Are you happier now?" interaction
     const COAX_REPLIES = [
       { emoji: "🥺", q: "真的还不开心嘛？那我再加一杯热奶茶！", noText: "还不够 😤" },
@@ -1965,6 +2081,11 @@
       yesBtn.style.transform = `scale(${scale})`;
       e.target.style.transform = `scale(${Math.max(1 - coaxStep * 0.12, 0.68)})`;
       playPop();
+      notifyBoyfriend(
+        `🥺 ${state.gfName}点了「还是不开心」(第${coaxStep}次)`,
+        `快继续哄哄${state.gfName}！她刚刚点了第 ${coaxStep} 次「还是不开心」，小熊已经开始加码热奶茶和揉肚子啦～`,
+        { key: "coax_no", minGapMs: 2500 }
+      );
     });
 
     document.getElementById("happyYesBtn").addEventListener("click", () => {
@@ -1974,6 +2095,11 @@
       document.getElementById("coaxSub").textContent = "记得继续保暖哦，我随时都在你身边 ☀️💖";
       document.getElementById("happyYesBtn").style.transform = "scale(1)";
       document.getElementById("happyNoBtn").style.display = "none";
+      notifyBoyfriend(
+        `🌸 耶！${state.gfName}点了「稍微开心啦」！！`,
+        `哄哄成功！！${state.gfName}刚刚点击了「🌸 稍微开心啦」，快趁热打铁继续温柔照顾她吧～ 💖`,
+        { key: "coax_yes", minGapMs: 2000 }
+      );
       for (let i = 0; i < 4; i++) {
         setTimeout(() => {
           spawnParticles(
@@ -1994,6 +2120,7 @@
       document.getElementById("cfgGfName").value = state.gfName;
       document.getElementById("cfgBfName").value = state.bfName;
       document.getElementById("cfgCustomLetter").value = state.customLetter;
+      document.getElementById("cfgPushToken").value = state.pushPlusToken || "";
       modal.classList.add("open");
       playPop();
     });
@@ -2006,6 +2133,7 @@
       state.gfName = document.getElementById("cfgGfName").value.trim() || DEFAULT_CONFIG.gfName;
       state.bfName = document.getElementById("cfgBfName").value.trim() || DEFAULT_CONFIG.bfName;
       state.customLetter = document.getElementById("cfgCustomLetter").value.trim() || DEFAULT_CONFIG.customLetter;
+      state.pushPlusToken = document.getElementById("cfgPushToken").value.trim();
       saveState();
       hydrateIdentity();
       renderMoods();
@@ -2025,6 +2153,7 @@
         ...DEFAULT_CONFIG,
         gfName: state.gfName,
         bfName: state.bfName,
+        pushPlusToken: state.pushPlusToken,
         customLetter: state.customLetter,
         foods: state.foods
       };
@@ -2056,6 +2185,11 @@
     renderCoupons();
     drawWheel();
     renderLetter();
+    notifyBoyfriend(
+      `🧸 ${state.gfName}打开了暖暖小窝！`,
+      `${state.gfName}刚刚点开了你送她的生理期专属哄哄盒，快准备好随时接驾吧～`,
+      { key: "page_open", oncePerSession: true }
+    );
   </script>
 </body>
 </html>
