@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFF6F0" />
+  <title>娟宝的暖暖小窝 · 小丁专属哄哄盒</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>🧸</text></svg>" />
+  <style>
+    :root {
+      --bg-top: #FFF8F3;
+      --bg-bottom: #FCEAE2;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #FFFFFF;
+      --peach: #F4978E;
+      --peach-deep: #E56B6F;
+      --peach-soft: #FDE2DC;
+      --honey: #F6BD60;
+      --honey-soft: #FFF3D9;
+      --sage: #84A59D;
+      --sage-soft: #E8F3F0;
+      --cocoa: #4A3531;
+      --cocoa-light: #7D5E57;
+      --cocoa-muted: #A68A82;
+      --border: rgba(229, 152, 155, 0.24);
+      --shadow-soft: 0 10px 28px rgba(186, 114, 102, 0.12);
+      --shadow-card: 0 6px 20px rgba(186, 114, 102, 0.09);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", sans-serif;
+      color: var(--cocoa);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(246, 189, 96, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(244, 151, 142, 0.22), transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px 16px 104px;
+      position: relative;
+    }
+
+    /* Ambient floating background blobs */
+    .ambient-dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: 0.32;
+      animation: floatBlob 12s ease-in-out infinite alternate;
+    }
+    .ambient-dot.d1 { width: 180px; height: 180px; background: #FFD6CC; top: -40px; left: -40px; }
+    .ambient-dot.d2 { width: 220px; height: 220px; background: #FFE8B6; top: 35%; right: -60px; animation-delay: -4s; }
+    .ambient-dot.d3 { width: 170px; height: 170px; background: #F7C5CC; bottom: 60px; left: -30px; animation-delay: -7s; }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18px, 24px) scale(1.08); }
+    }
+
+    /* Header */
+    .topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFDFD6, #F6BD60);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(244, 151, 142, 0.3);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--cocoa-light);
+      margin-top: 2px;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+      color: var(--cocoa);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.muted { opacity: 0.55; }
+
+    /* Views */
+    .view {
+      display: none;
+      position: relative;
+      z-index: 2;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-card);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--peach-soft);
+      color: var(--peach-deep);
+    }
+    .pill.honey { background: var(--honey-soft); color: #B47518; }
+    .pill.sage { background: var(--sage-soft); color: #3D6D62; }
+
+    /* Companion Hero */
+    .hero-card {
+      text-align: center;
+      padding: 20px 18px 18px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.95) 0%, rgba(255,241,235,0.9) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .companion-stage {
+      position: relative;
+      width: 156px;
+      height: 146px;
+      margin: 2px auto 6px;
+      cursor: pointer;
+    }
+    .companion-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 189, 96, 0.35), rgba(244, 151, 142, 0.12) 60%, transparent 72%);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .companion-svg {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+      animation: gentleBreathe 3.4s ease-in-out infinite;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .companion-stage:active .companion-svg {
+      transform: scale(0.92, 1.05);
+    }
+    @keyframes gentleBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.02); }
+    }
+    .speech-bubble {
+      display: inline-block;
+      background: #FFFDFB;
+      border: 1.5px solid rgba(244, 151, 142, 0.35);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--cocoa);
+      box-shadow: 0 4px 12px rgba(229, 107, 111, 0.08);
+      max-width: 100%;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: #FFFDFB;
+      border-left: 1.5px solid rgba(244, 151, 142, 0.35);
+      border-top: 1.5px solid rgba(244, 151, 142, 0.35);
+    }
+
+    /* Mood Chips */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mood-chip {
+      border: 1.5px solid rgba(229, 152, 155, 0.22);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cocoa);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+    .mood-chip .emoji { font-size: 18px; }
+    .mood-chip:active { transform: scale(0.95); }
+    .mood-chip.selected {
+      background: linear-gradient(135deg, #FFE4DD, #FFF1D6);
+      border-color: var(--peach);
+      box-shadow: 0 4px 12px rgba(244, 151, 142, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Warm Pad (Virtual Hot Water Bottle) */
+    .warmer-box {
+      position: relative;
+      border-radius: 22px;
+      padding: 18px 16px;
+      background: linear-gradient(145deg, #FFF0E8, #FFE0D6);
+      border: 1.5px solid rgba(244, 151, 142, 0.32);
+      text-align: center;
+      overflow: hidden;
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+    .warmer-box.heating {
+      background: linear-gradient(145deg, #FFD6BE, #FFB7A5);
+      box-shadow: 0 0 36px rgba(244, 130, 108, 0.45), inset 0 0 24px rgba(255, 240, 200, 0.6);
+    }
+    .warmer-temp {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--peach-deep);
+      letter-spacing: 0.5px;
+      margin: 2px 0;
+    }
+    .warmer-desc {
+      font-size: 12.5px;
+      color: var(--cocoa-light);
+      margin-bottom: 14px;
+    }
+    .warmer-btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .primary-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--peach) 0%, var(--peach-deep) 100%);
+      box-shadow: 0 6px 16px rgba(229, 107, 111, 0.32);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .primary-btn:active { transform: scale(0.95); }
+    .secondary-btn {
+      border: 1.5px solid rgba(229, 152, 155, 0.45);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cocoa);
+      background: rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .secondary-btn:active { transform: scale(0.95); }
+
+    .summon-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 248, 243, 0.92);
+      border: 1px dashed rgba(229, 107, 111, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+    .summon-text {
+      font-size: 12px;
+      color: var(--cocoa-light);
+      line-height: 1.45;
+      flex: 1;
+    }
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--peach-deep);
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s;
+    }
+    .mini-btn:active { transform: scale(0.94); }
+
+    /* Breathing Guide */
+    .breath-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .breath-orb-box {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .breath-ring {
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 189, 96, 0.45), rgba(244, 151, 142, 0.35));
+      transform: scale(0.65);
+      transition: transform 4s ease-in-out;
+    }
+    .breath-core {
+      position: relative;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(229, 107, 111, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--peach-deep);
+    }
+    .breath-info {
+      flex: 1;
+    }
+    .breath-status {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .breath-tip {
+      font-size: 12px;
+      color: var(--cocoa-light);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    /* Whack-a-Cramp Game */
+    .game-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 248, 243, 0.9);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid rgba(244, 151, 142, 0.2);
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--peach-deep);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--cocoa-muted);
+      margin-top: 2px;
+    }
+    .arena {
+      position: relative;
+      height: 310px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 236, 209, 0.65), transparent 65%),
+        linear-gradient(180deg, #FFF9F5 0%, #FDEEE7 100%);
+      border: 2px solid rgba(244, 151, 142, 0.25);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .arena-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 4;
+      background: rgba(255, 248, 243, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    .monster {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      animation: monsterPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      z-index: 2;
+    }
+    @keyframes monsterPop {
+      to { transform: translate(-50%, -50%) scale(1); }
+    }
+    .monster-body {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: #fff;
+      border: 2.5px solid var(--peach);
+      box-shadow: 0 8px 18px rgba(229, 107, 111, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      transition: transform 0.1s;
+    }
+    .monster:active .monster-body { transform: scale(0.82); }
+    .monster-tag {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cocoa);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .monster.boss .monster-body {
+      background: linear-gradient(135deg, #FFE2E2, #FFC2C2);
+      border-color: #D94E5A;
+      width: 76px;
+      height: 76px;
+    }
+    .hit-pop {
+      position: absolute;
+      pointer-events: none;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--peach-deep);
+      text-shadow: 0 2px 6px rgba(255,255,255,0.95);
+      z-index: 5;
+      animation: floatUpFade 0.85s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      100% { opacity: 0; transform: translate(-50%, -54px) scale(1.1); }
+    }
+
+    /* Coupons */
+    .coupon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coupon {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      border-radius: 18px;
+      background: #fff;
+      border: 1.5px solid rgba(244, 151, 142, 0.3);
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(186, 114, 102, 0.08);
+      transition: transform 0.18s ease, opacity 0.25s;
+    }
+    .coupon.used {
+      opacity: 0.72;
+      background: #FFF9F6;
+    }
+    .coupon-left {
+      width: 74px;
+      background: linear-gradient(160deg, #FFE4DD, #FDECC8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border-right: 2px dashed rgba(229, 152, 155, 0.45);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .coupon-left::before, .coupon-left::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-bottom);
+    }
+    .coupon-left::before { top: -7px; }
+    .coupon-left::after { bottom: -7px; }
+    .coupon-body {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .coupon-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .coupon-desc {
+      font-size: 12px;
+      color: var(--cocoa-light);
+      line-height: 1.4;
+    }
+    .coupon-footer {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .coupon-meta {
+      font-size: 11px;
+      color: var(--cocoa-muted);
+    }
+    .stamp {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      border: 2px solid rgba(229, 107, 111, 0.65);
+      color: var(--peach-deep);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transform: rotate(-10deg);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Wheel */
+    .wheel-stage {
+      position: relative;
+      width: 284px;
+      height: 284px;
+      margin: 6px auto 14px;
+      display: grid;
+      place-items: center;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--peach-deep);
+      filter: drop-shadow(0 3px 4px rgba(186, 80, 80, 0.35));
+    }
+    #wheelCanvas {
+      width: 274px;
+      height: 274px;
+      border-radius: 50%;
+      box-shadow: 0 10px 26px rgba(186, 114, 102, 0.22), 0 0 0 7px #FFFDFB;
+      transition: transform 4.2s cubic-bezier(0.14, 0.86, 0.2, 1);
+    }
+    .wheel-center-btn {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 4px solid #FFFDFB;
+      background: linear-gradient(135deg, var(--peach), var(--peach-deep));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 4;
+      box-shadow: 0 6px 14px rgba(229, 107, 111, 0.4);
+      transition: transform 0.15s;
+    }
+    .wheel-center-btn:active { transform: scale(0.92); }
+    .wheel-result {
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--honey-soft);
+      border: 1px solid rgba(246, 189, 96, 0.45);
+      margin-bottom: 12px;
+    }
+    .add-food-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .text-input {
+      flex: 1;
+      border: 1.5px solid rgba(229, 152, 155, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--cocoa);
+      background: rgba(255, 255, 255, 0.95);
+      outline: none;
+      font-family: inherit;
+    }
+    .text-input:focus { border-color: var(--peach-deep); }
+
+    /* Love Letters & Coax Interaction */
+    .letter-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFF5EE 100%);
+      border: 1.5px solid rgba(244, 151, 142, 0.32);
+      border-radius: 20px;
+      padding: 20px 18px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(186, 114, 102, 0.08);
+    }
+    .letter-text {
+      font-size: 14.5px;
+      line-height: 1.85;
+      color: var(--cocoa);
+      white-space: pre-line;
+      min-height: 82px;
+    }
+    .letter-sign {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--peach-deep);
+    }
+    .coax-box {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #FFF6EE, #FDE8E3);
+      border: 1.5px solid rgba(244, 151, 142, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .coax-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      min-height: 54px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 436px;
+      background: rgba(255, 252, 249, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(244, 151, 142, 0.25);
+      box-shadow: 0 12px 30px rgba(164, 96, 86, 0.18);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 20;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      border-radius: 18px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--cocoa-muted);
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .nav-item .nav-icon { font-size: 19px; line-height: 1; }
+    .nav-item.active {
+      background: linear-gradient(135deg, #FFE4DC, #FFF1D6);
+      color: var(--peach-deep);
+      transform: translateY(-2px);
+    }
+
+    /* Floating hearts / confetti canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      background: rgba(74, 53, 49, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 60;
+      max-width: 88vw;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(74, 53, 49, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Modal for Boyfriend Customization */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 53, 49, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #FFFDFB;
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 20px 48px rgba(74, 53, 49, 0.25);
+      animation: fadeSlideIn 0.24s ease;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--cocoa-light);
+      margin-bottom: 5px;
+    }
+    textarea.text-input {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-dots">
+    <div class="ambient-dot d1"></div>
+    <div class="ambient-dot d2"></div>
+    <div class="ambient-dot d3"></div>
+  </div>
+  <canvas id="fxCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🧸</div>
+        <div>
+          <div class="brand-title" id="appTitle">娟宝的暖暖小窝</div>
+          <div class="brand-sub" id="appSub">生理期专属哄哄盒 · 小丁随时待命</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="soundToggle" title="音效开关" aria-label="音效开关">🔊</button>
+        <button class="icon-btn" id="configBtn" title="专属定制" aria-label="专属定制">⚙️</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: HOME / WARMER / MOOD -->
+    <section class="view active" id="view-home">
+      <div class="card hero-card">
+        <div class="companion-stage" id="companionStage" title="点点我抱抱">
+          <div class="companion-glow" id="companionGlow"></div>
+          <!-- Cute Handcrafted Plush Bear Holding Warm Mug SVG -->
+          <svg class="companion-svg" id="bearSvg" viewBox="0 0 200 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft shadow -->
+            <ellipse cx="100" cy="170" rx="54" ry="10" fill="#E9C7BE" opacity="0.5"/>
+            <!-- Ears -->
+            <circle cx="56" cy="54" r="22" fill="#E8B899"/>
+            <circle cx="56" cy="54" r="12" fill="#F8D5C4"/>
+            <circle cx="144" cy="54" r="22" fill="#E8B899"/>
+            <circle cx="144" cy="54" r="12" fill="#F8D5C4"/>
+            <!-- Body -->
+            <ellipse cx="100" cy="134" rx="50" ry="38" fill="#E8B899"/>
+            <ellipse cx="100" cy="138" rx="32" ry="25" fill="#FBE6D8"/>
+            <!-- Head -->
+            <ellipse cx="100" cy="84" rx="54" ry="46" fill="#E8B899"/>
+            <!-- Muzzle -->
+            <ellipse cx="100" cy="96" rx="22" ry="16" fill="#FFF2E8"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="66" cy="93" rx="10" ry="6" fill="#F4978E" opacity="0.55"/>
+            <ellipse cx="134" cy="93" rx="10" ry="6" fill="#F4978E" opacity="0.55"/>
+            <!-- Eyes (swappable group) -->
+            <g id="bearEyesHappy">
+              <circle cx="77" cy="80" r="5" fill="#4A3531"/>
+              <circle cx="78.8" cy="78.2" r="1.8" fill="#FFFFFF"/>
+              <circle cx="123" cy="80" r="5" fill="#4A3531"/>
+              <circle cx="124.8" cy="78.2" r="1.8" fill="#FFFFFF"/>
+            </g>
+            <g id="bearEyesCozy" style="display:none;">
+              <path d="M70 81 Q77 73 84 81" stroke="#4A3531" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+              <path d="M116 81 Q123 73 130 81" stroke="#4A3531" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+            </g>
+            <!-- Nose & Mouth -->
+            <ellipse cx="100" cy="91" rx="5.5" ry="4" fill="#4A3531"/>
+            <path id="bearMouth" d="M93 99 Q100 105 107 99" stroke="#4A3531" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <!-- Little Heart on Head -->
+            <path d="M100 32 C97 26 88 27 89 34 C90 39 100 45 100 45 C100 45 110 39 111 34 C112 27 103 26 100 32 Z" fill="#F4978E"/>
+            <!-- Warm Mug -->
+            <rect x="81" y="124" width="38" height="30" rx="10" fill="#FFFDFB" stroke="#E56B6F" stroke-width="2.5"/>
+            <path d="M119 131 C129 131 129 147 119 147" stroke="#E56B6F" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            <path d="M94 138 C94 134 100 135 100 139 C100 135 106 134 106 138 C106 142 100 146 100 146 C100 146 94 142 94 138 Z" fill="#F4978E"/>
+            <!-- Steam -->
+            <path d="M92 117 Q89 111 93 106" stroke="#F6BD60" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M102 115 Q106 109 101 103" stroke="#F4978E" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M111 117 Q108 111 112 106" stroke="#F6BD60" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <!-- Paws holding mug -->
+            <ellipse cx="78" cy="138" rx="11" ry="8" fill="#E8B899" stroke="#D5A181" stroke-width="1.5"/>
+            <ellipse cx="122" cy="138" rx="11" ry="8" fill="#E8B899" stroke="#D5A181" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="speech-bubble" id="bearSpeech">
+          娟宝抱抱呀～小丁知道错了，这几天生理期本来就辛苦，不许再气坏身子啦，点点下面的小情绪，我都接着你。
+        </div>
+
+        <button class="secondary-btn" id="openLetterBanner" style="width:100%; margin-bottom:10px; border-color:rgba(229,107,111,0.4); background:linear-gradient(135deg,#FFF7F4,#FFF1DE); color:var(--peach-deep);">
+          💌 小丁有一封悄悄话给娟宝（点我拆开）
+        </button>
+
+        <div class="mood-grid" id="moodGrid"></div>
+
+        <div class="summon-bar">
+          <div class="summon-text" id="summonPreview">点选上面的状态，一键生成可爱撒娇指令发给男朋友 💌</div>
+          <button class="mini-btn" id="copySummonBtn">召唤他</button>
+        </div>
+      </div>
+
+      <!-- Virtual Hot Water Bottle -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔥 电子恒温暖宝宝</div>
+          <span class="pill" id="warmerBadge">待机中</span>
+        </div>
+        <div class="warmer-box" id="warmerBox">
+          <div class="warmer-temp" id="warmerTemp">36.5°C</div>
+          <div class="warmer-desc" id="warmerDesc">按住或开启恒温，隔着屏幕先暖暖小肚子（不许说“多喝热水”！）</div>
+          <div class="warmer-btn-row">
+            <button class="primary-btn" id="warmerHoldBtn">🤲 按住暖肚子</button>
+            <button class="secondary-btn" id="warmerToggleBtn">☀️ 持续恒温</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-4-6 Breathing Relief -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🫧 4-4-6 暖腹呼吸引导</div>
+          <span class="pill sage">缓解紧绷</span>
+        </div>
+        <div class="breath-wrap">
+          <div class="breath-orb-box">
+            <div class="breath-ring" id="breathRing"></div>
+            <div class="breath-core" id="breathCore">开始</div>
+          </div>
+          <div class="breath-info">
+            <div class="breath-status" id="breathStatus">跟着暖光慢慢呼吸</div>
+            <div class="breath-tip" id="breathTip">肚子闷痛时，缓慢深呼气能帮助腹部肌肉放松，试试做 3 轮吧～</div>
+            <button class="secondary-btn" id="breathToggleBtn" style="padding:8px 14px; font-size:12.5px;">✨ 开启呼吸引导</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PUNCH CRAMPS MINI-GAME -->
+    <section class="view" id="view-game">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🥊 暴打痛经小怪兽</div>
+          <span class="pill">发泄解压</span>
+        </div>
+        <div class="game-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="gameScore">0</div>
+            <div class="stat-label">开心值</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="gameCombo">0</div>
+            <div class="stat-label">连击 Combo</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="gameTime">30s</div>
+            <div class="stat-label">剩余时间</div>
+          </div>
+        </div>
+
+        <div class="arena" id="gameArena">
+          <div class="arena-hint" id="gameOverlay">
+            <div style="font-size:40px; margin-bottom:8px;">🧸🔨</div>
+            <div style="font-size:16px; font-weight:900; margin-bottom:6px;" id="gameOverlayTitle">把痛经和坏情绪统统拍飞！</div>
+            <div style="font-size:12.5px; color:var(--cocoa-light); margin-bottom:14px; line-height:1.5;" id="gameOverlaySub">
+              遇到【痛经小怪】和【多喝热水】就狠狠点它们！<br/>打中大 Boss 有双倍开心值暴击 ✨
+            </div>
+            <button class="primary-btn" id="startGameBtn">开始出气！</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--cocoa-light);">
+          <span>🏆 历史最高开心值：<strong id="bestScore">0</strong></span>
+          <button class="secondary-btn" id="freeBonkBtn" style="padding:7px 12px; font-size:12px;">💥 一键清屏暴击</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VIP COUPONS -->
+    <section class="view" id="view-coupons">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎟️ 生理期专属特权券</div>
+          <span class="pill honey" id="couponCounter">可用 6 张</span>
+        </div>
+        <p style="margin:0 0 12px; font-size:12.5px; color:var(--cocoa-light); line-height:1.5;">
+          这几天你最大！点一下「立即使用」盖章生效，还可以直接复制核销凭证发给男朋友立刻兑现。
+        </p>
+        <div class="coupon-list" id="couponList"></div>
+        <div style="text-align:center; margin-top:14px;">
+          <button class="secondary-btn" id="resetCouponsBtn" style="font-size:12px; padding:8px 14px;">🔄 续费全部特权券</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: WARM FOOD WHEEL -->
+    <section class="view" id="view-food">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🍲 暖胃小转盘</div>
+          <span class="pill sage">拒绝冰冷</span>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="548" height="548"></canvas>
+          <button class="wheel-center-btn" id="spinBtn">转一下</button>
+        </div>
+
+        <div class="wheel-result" id="wheelResult">
+          <div style="font-size:14px; font-weight:800; color:var(--cocoa);" id="wheelResultTitle">不知道吃什么？转一个暖呼呼的！</div>
+          <div style="font-size:12px; color:var(--cocoa-light); margin-top:4px;" id="wheelResultSub">全部都是生理期友好暖胃选项，不踩雷～</div>
+          <button class="mini-btn" id="orderFoodBtn" style="margin-top:10px; display:none;">📩 复制点单发给男朋友</button>
+        </div>
+
+        <div class="add-food-row">
+          <input type="text" class="text-input" id="customFoodInput" placeholder="想加什么馋嘴暖食？比如：热芋泥波波" maxlength="14" />
+          <button class="secondary-btn" id="addFoodBtn" style="padding:9px 14px;">➕ 添加</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: LETTERS & COAX -->
+    <section class="view" id="view-love">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💌 每日夸夸与悄悄话</div>
+          <span class="pill" id="letterIndexPill">第 1 封</span>
+        </div>
+        <div class="letter-card">
+          <div class="letter-text" id="letterText"></div>
+          <div class="letter-sign" id="letterSign">—— 永远偏爱你的小丁</div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="primary-btn" id="nextLetterBtn" style="flex:1;">✨ 拆下一封暖心胶囊</button>
+          <button class="secondary-btn" id="hugExplosionBtn">💖 领一吨抱抱</button>
+        </div>
+      </div>
+
+      <div class="card coax-box" id="coaxBox">
+        <div style="font-size:28px; margin-bottom:4px;" id="coaxEmoji">🥺</div>
+        <div style="font-size:16px; font-weight:900;" id="coaxQuestion">现在有没有稍微舒服、开心一点点呀？</div>
+        <div style="font-size:12.5px; color:var(--cocoa-light); margin-top:6px;" id="coaxSub">
+          诚实回答哦，如果还不开心我就继续卖萌哄你！
+        </div>
+        <div class="coax-buttons" id="coaxButtons">
+          <button class="primary-btn" id="happyYesBtn">🌸 稍微开心啦</button>
+          <button class="secondary-btn" id="happyNoBtn">😤 还是不开心</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-item active" data-tab="home">
+      <span class="nav-icon">🧸</span>
+      <span>暖暖窝</span>
+    </button>
+    <button class="nav-item" data-tab="game">
+      <span class="nav-icon">🥊</span>
+      <span>打怪兽</span>
+    </button>
+    <button class="nav-item" data-tab="coupons">
+      <span class="nav-icon">🎟️</span>
+      <span>特权券</span>
+    </button>
+    <button class="nav-item" data-tab="food">
+      <span class="nav-icon">🍲</span>
+      <span>吃什么</span>
+    </button>
+    <button class="nav-item" data-tab="love">
+      <span class="nav-icon">💌</span>
+      <span>悄悄话</span>
+    </button>
+  </nav>
+
+  <!-- Boyfriend Personalization Modal -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-sheet">
+      <div class="card-header" style="margin-bottom:14px;">
+        <div class="card-title">⚙️ 专属定制（给男朋友用）</div>
+        <button class="icon-btn" id="closeConfigBtn" style="width:32px;height:32px;">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--cocoa-light); margin:0 0 14px; line-height:1.5;">
+        改好称呼和专属情书后，可以点「导出定制版网页」，直接把生成的单个 HTML 文件发给她，或者放到 GitHub Pages 上线！
+      </p>
+      <div class="form-group">
+        <label class="form-label">对她的昵称</label>
+        <input class="text-input" id="cfgGfName" style="width:100%;" placeholder="比如：宝宝 / 小猪 / 甜甜" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">你的署名</label>
+        <input class="text-input" id="cfgBfName" style="width:100%;" placeholder="比如：你的专属饲养员 / 小明" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">写给她的第一封专属悄悄话</label>
+        <textarea class="text-input" id="cfgCustomLetter" placeholder="写一句只有你们懂的温柔的话吧..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="primary-btn" id="saveConfigBtn" style="flex:1;">💾 保存预览</button>
+        <button class="secondary-btn" id="exportHtmlBtn">📦 导出定制版 HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       【男朋友快速定制区】
+       你也可以直接在这里改她的昵称、你的名字、情书、特权券和食物菜单！
+       改完保存 index.html 就能直接打开或发给她。
+       ===================================================================== */
+    const DEFAULT_CONFIG = {
+      gfName: "娟宝",
+      bfName: "小丁",
+      customLetter:
+        "娟宝：\n对不起，今天我的态度不好惹你生气了，要打起精神来天天开心哦。",
+      foods: [
+        { name: "红糖姜枣茶", tip: "暖宫驱寒第一名，捧在手心热乎乎的" },
+        { name: "热可可棉花糖", tip: "甜甜的热巧克力能刺激多巴胺，心情马上变好" },
+        { name: "小米南瓜粥", tip: "软糯香甜好消化，对娇气的胃最温柔" },
+        { name: "鲜肉小馄饨", tip: "喝一口热汤，整个人都会暖起来" },
+        { name: "热桂圆红枣汤", tip: "补气血暖身子，乖乖喝完盖好被子" },
+        { name: "番茄肥牛汤面", tip: "酸甜开胃还热乎，能量瞬间回满" },
+        { name: "热牛奶燕麦", tip: "奶香浓郁，肚子暖暖的更好入睡" },
+        { name: "热乎烤红薯", tip: "香甜软糯，像把一个小太阳捧在手里" }
+      ],
+      coupons: [
+        { id: "c1", emoji: "🧋", title: "热奶茶/热可可秒送券", desc: "去冰全热饮，甜度随你定，绝不唠叨说不能喝！", valid: "生理期无限次" },
+        { id: "c2", emoji: "🤲", title: "人工恒温揉肚子券", desc: "先把手搓得热乎乎的，轻柔顺时针按摩 30 分钟起。", valid: "随时可召唤" },
+        { id: "c3", emoji: "😤", title: "无条件发脾气免责券", desc: "今天不管发生什么都是我的错，你只负责舒心。", valid: "100% 生效" },
+        { id: "c4", emoji: "🍲", title: "暖胃美食任点券", desc: "想吃热汤面、小蛋糕还是红豆粥？立刻安排！", valid: "马上兑现" },
+        { id: "c5", emoji: "🛋️", title: "躺平家务全包券", desc: "倒水、拿快递、洗碗全归我，你负责窝在被子里。", valid: "VIP 专享" },
+        { id: "c6", emoji: "🫂", title: "无限续杯抱抱券", desc: "不想说话也没关系，我就安安静静抱着你充电。", valid: "永久有效" }
+      ]
+    };
+
+    // Load saved config from localStorage (merged with DEFAULT_CONFIG)
+    const STORAGE_KEY = "cozy_period_care_juanbao_v2";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            gfName: parsed.gfName || DEFAULT_CONFIG.gfName,
+            bfName: parsed.bfName || DEFAULT_CONFIG.bfName,
+            customLetter: parsed.customLetter || DEFAULT_CONFIG.customLetter,
+            foods: Array.isArray(parsed.foods) && parsed.foods.length ? parsed.foods : [...DEFAULT_CONFIG.foods],
+            usedCoupons: parsed.usedCoupons || {},
+            bestScore: parsed.bestScore || 0,
+            muted: !!parsed.muted
+          };
+        }
+      } catch (e) {}
+      return {
+        gfName: DEFAULT_CONFIG.gfName,
+        bfName: DEFAULT_CONFIG.bfName,
+        customLetter: DEFAULT_CONFIG.customLetter,
+        foods: [...DEFAULT_CONFIG.foods],
+        usedCoupons: {},
+        bestScore: 0,
+        muted: false
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       Soft Web Audio Synthesizer (Zero External Files)
+       ===================================================================== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (state.muted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq = 523.25, duration = 0.14, type = "sine", vol = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playPop() {
+      playTone(440, 0.08, "triangle", 0.09, 0);
+      playTone(660, 0.09, "sine", 0.07, 0.04);
+    }
+    function playChime() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.28, "sine", 0.07, i * 0.07));
+    }
+    function playBonk(isBoss) {
+      playTone(isBoss ? 587 : 392, 0.08, "triangle", 0.11, 0);
+      playTone(isBoss ? 880 : 587, 0.11, "sine", 0.09, 0.04);
+    }
+
+    /* =====================================================================
+       Toast & Copy Helper
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        playChime();
+        showToast(successMsg || "已复制！快发给男朋友吧 💌");
+      } catch (e) {
+        showToast("复制失败，请手动长按复制哦");
+      }
+    }
+
+    /* =====================================================================
+       Particle / Heart / Confetti Canvas FX
+       ===================================================================== */
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth * window.devicePixelRatio;
+      fxCanvas.height = window.innerHeight * window.devicePixelRatio;
+      fxCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function spawnParticles(x, y, count = 16, emojis = ["💖", "✨", "🌸", "🧸", "☁️"]) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const speed = 1.8 + Math.random() * 4.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          size: 14 + Math.random() * 12,
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+          rot: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+
+    function animateFx() {
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.font = `${p.size}px sans-serif`;
+        fxCtx.textAlign = "center";
+        fxCtx.textBaseline = "middle";
+        fxCtx.fillText(p.emoji, p.x, p.y);
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateFx);
+    }
+    animateFx();
+
+    /* =====================================================================
+       Navigation & Header Hydration
+       ===================================================================== */
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      playPop();
+      if (tab === "food") drawWheel();
+    }
+
+    function hydrateIdentity() {
+      document.title = `${state.gfName}的暖暖小窝 · ${state.bfName}专属哄哄盒`;
+      document.getElementById("appTitle").textContent = `${state.gfName}的暖暖小窝`;
+      document.getElementById("appSub").textContent = `生理期专属哄哄盒 · ${state.bfName}随时待命`;
+      document.getElementById("letterSign").textContent = `—— 永远偏爱你的${state.bfName}`;
+      const banner = document.getElementById("openLetterBanner");
+      if (banner) {
+        banner.textContent = `💌 ${state.bfName}有一封悄悄话给${state.gfName}（点我拆开）`;
+      }
+      const soundBtn = document.getElementById("soundToggle");
+      soundBtn.textContent = state.muted ? "🔇" : "🔊";
+      soundBtn.classList.toggle("muted", state.muted);
+      document.getElementById("bestScore").textContent = state.bestScore;
+    }
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("openLetterBanner").addEventListener("click", (e) => {
+      letterIdx = 0;
+      renderLetter();
+      switchTab("love");
+      playChime();
+      spawnParticles(e.clientX, e.clientY, 16, ["💌", "💖", "✨", "🧸"]);
+    });
+
+    document.getElementById("soundToggle").addEventListener("click", () => {
+      state.muted = !state.muted;
+      saveState();
+      hydrateIdentity();
+      if (!state.muted) playPop();
+      showToast(state.muted ? "已静音，安安静静陪着你 🌙" : "音效已开启 ✨");
+    });
+
+    /* =====================================================================
+       HOME: Mood Selector, Bear Companion, Warm Pad, Breathing Guide
+       ===================================================================== */
+    const MOODS = [
+      {
+        id: "cramp",
+        emoji: "😣",
+        label: "肚子痛痛",
+        reply: "呜呜心疼坏了…快把电子暖宝宝打开贴上，别乱动了，让男朋友立刻把手搓热来给你揉肚子！",
+        summon: (gf) => `🚨 紧急救援！${gf}触发了【肚子痛痛】状态！请立刻携带热红糖水/暖宝宝+人工揉肚子服务前来报到，不许只说多喝热水！🧸🔥`
+      },
+      {
+        id: "tired",
+        emoji: "🫠",
+        label: "浑身乏力",
+        reply: "今天什么都不用做啦，电量只剩 1% 也是最可爱的小宝贝。盖好软软的被子，安心当一只小树懒吧～",
+        summon: (gf) => `🔋 低电量提醒！${gf}目前【浑身乏力】，已开启躺平保护模式，今天需要投喂+抱抱充电！🛌💛`
+      },
+      {
+        id: "sweet",
+        emoji: "🍰",
+        label: "想吃甜的",
+        reply: "生理期吃点热乎乎的小甜点不算热量！快去「吃什么」转盘抽一杯热可可或者小蛋糕，男朋友买单！",
+        summon: (gf) => `🍰 甜品警报！${gf}现在超级【想吃甜的】！请男朋友速速安排热奶茶/热可可或小蛋糕，十万火急！🧋✨`
+      },
+      {
+        id: "sad",
+        emoji: "🥺",
+        label: "有点委屈",
+        reply: "激素捣乱的时候真的会莫名想哭，这不是你矫情呀。钻进我怀里，什么都不用解释，我抱紧你。",
+        summon: (gf) => `🥺 抱抱申请！${gf}现在【有点委屈】，需要一个超长待机、不讲道理、只哄人的大拥抱！🫂💖`
+      },
+      {
+        id: "angry",
+        emoji: "💢",
+        label: "想发脾气",
+        reply: "允许生气！谁惹你不开心我就帮着你一起骂！也可以去「打怪兽」里把痛经和多喝热水狠狠拍扁！",
+        summon: (gf) => `🔥 火山预警！${gf}当前【想发脾气】，特权免责券已生效，请男朋友主动认错并献上哄哄大礼包！🥊😤`
+      },
+      {
+        id: "hug",
+        emoji: "🫂",
+        label: "只想贴贴",
+        reply: "贴贴申请秒通过！隔空先给你发送 999 个暖呼呼的亲亲抱抱，见面还要双倍补上～",
+        summon: (gf) => `🧸 粘人通知！${gf}现在【只想贴贴】，请男朋友立刻放下手头的事，在线发语音/抱抱哄哄！💌`
+      }
+    ];
+
+    let currentMood = MOODS[0];
+
+    function renderMoods() {
+      const grid = document.getElementById("moodGrid");
+      grid.innerHTML = "";
+      MOODS.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.className = "mood-chip" + (m.id === currentMood.id ? " selected" : "");
+        btn.innerHTML = `<span class="emoji">${m.emoji}</span><span>${m.label}</span>`;
+        btn.addEventListener("click", (e) => {
+          currentMood = m;
+          renderMoods();
+          document.getElementById("bearSpeech").textContent = m.reply;
+          document.getElementById("summonPreview").textContent = m.summon(state.gfName);
+          playPop();
+          const rect = btn.getBoundingClientRect();
+          spawnParticles(rect.left + rect.width / 2, rect.top, 8, [m.emoji, "💖", "✨"]);
+        });
+        grid.appendChild(btn);
+      });
+      document.getElementById("summonPreview").textContent = currentMood.summon(state.gfName);
+    }
+
+    document.getElementById("copySummonBtn").addEventListener("click", () => {
+      copyText(currentMood.summon(state.gfName), "召唤咒语已复制！快去微信粘贴发给他 💌");
+    });
+
+    // Tap bear for cozy reaction
+    const BEAR_QUOTES = [
+      "贴贴你！痛痛全部转移到我身上吧～",
+      "今天也是全世界最值得被温柔对待的宝贝。",
+      "不许内耗哦，肚子已经很辛苦了，心情要软绵绵的。",
+      "偷偷告诉你，你男朋友其实超级心疼你的！",
+      "呼呼～给你吹吹，把不舒服统统吹跑！"
+    ];
+    let bearTapIdx = 0;
+    document.getElementById("companionStage").addEventListener("click", (e) => {
+      playPop();
+      document.getElementById("bearEyesHappy").style.display = "none";
+      document.getElementById("bearEyesCozy").style.display = "block";
+      document.getElementById("bearSpeech").textContent = BEAR_QUOTES[bearTapIdx % BEAR_QUOTES.length];
+      bearTapIdx++;
+      spawnParticles(e.clientX, e.clientY, 12, ["💖", "🧸", "✨", "🌸"]);
+      setTimeout(() => {
+        document.getElementById("bearEyesHappy").style.display = "block";
+        document.getElementById("bearEyesCozy").style.display = "none";
+      }, 900);
+    });
+
+    // Virtual Hot Water Bottle
+    let warmerOn = false;
+    let warmerHolding = false;
+    let currentTemp = 36.5;
+    let warmerInterval = null;
+
+    function updateWarmerVisual() {
+      const active = warmerOn || warmerHolding;
+      const box = document.getElementById("warmerBox");
+      const badge = document.getElementById("warmerBadge");
+      const toggleBtn = document.getElementById("warmerToggleBtn");
+      box.classList.toggle("heating", active);
+      badge.textContent = active ? "恒温暖暖中" : "待机中";
+      toggleBtn.textContent = warmerOn ? "🌙 关闭恒温" : "☀️ 持续恒温";
+    }
+
+    function startWarmerLoop() {
+      if (warmerInterval) return;
+      warmerInterval = setInterval(() => {
+        const active = warmerOn || warmerHolding;
+        const target = active ? 42.0 : 36.5;
+        currentTemp += (target - currentTemp) * 0.14;
+        if (Math.abs(target - currentTemp) < 0.05) currentTemp = target;
+        document.getElementById("warmerTemp").textContent = `${currentTemp.toFixed(1)}°C`;
+
+        if (active) {
+          if (Math.random() < 0.35) {
+            const rect = document.getElementById("warmerBox").getBoundingClientRect();
+            spawnParticles(
+              rect.left + rect.width * (0.2 + Math.random() * 0.6),
+              rect.top + rect.height * 0.5,
+              1,
+              ["🧡", "✨", "☁️"]
+            );
+          }
+          if (navigator.vibrate && Math.random() < 0.18) {
+            navigator.vibrate(25);
+          }
+        }
+        if (!active && currentTemp <= 36.55) {
+          clearInterval(warmerInterval);
+          warmerInterval = null;
+        }
+      }, 120);
+    }
+
+    const holdBtn = document.getElementById("warmerHoldBtn");
+    const beginHold = (e) => {
+      e.preventDefault();
+      warmerHolding = true;
+      updateWarmerVisual();
+      startWarmerLoop();
+      document.getElementById("warmerDesc").textContent = "暖暖的热度正在传过来，乖乖放松小肚子哦～";
+      playTone(392, 0.25, "sine", 0.06);
+    };
+    const endHold = () => {
+      warmerHolding = false;
+      updateWarmerVisual();
+      if (!warmerOn) {
+        document.getElementById("warmerDesc").textContent = "按住或开启恒温，隔着屏幕先暖暖小肚子（不许说“多喝热水”！）";
+      }
+    };
+    holdBtn.addEventListener("pointerdown", beginHold);
+    window.addEventListener("pointerup", endHold);
+    window.addEventListener("pointercancel", endHold);
+
+    document.getElementById("warmerToggleBtn").addEventListener("click", () => {
+      warmerOn = !warmerOn;
+      updateWarmerVisual();
+      startWarmerLoop();
+      if (warmerOn) {
+        playChime();
+        document.getElementById("warmerDesc").textContent = "已开启 42°C 恒温暖宝宝，把手机轻轻放旁边陪着你 ☀️";
+        showToast("42°C 恒温暖宝宝已启动 🔥");
+      } else {
+        playPop();
+        document.getElementById("warmerDesc").textContent = "按住或开启恒温，隔着屏幕先暖暖小肚子（不许说“多喝热水”！）";
+      }
+    });
+
+    // Breathing Guide (4s inhale -> 4s hold -> 6s exhale)
+    let breathRunning = false;
+    let breathTimer = null;
+    const BREATH_PHASES = [
+      { label: "吸气", status: "用鼻子慢慢吸气 (4秒)", scale: 1.15, dur: 4000, tip: "感受温暖的空气轻轻填满肚子…" },
+      { label: "停留", status: "轻轻屏住呼吸 (4秒)", scale: 1.15, dur: 4000, tip: "肩膀自然垂下来，不用用力…" },
+      { label: "呼气", status: "从嘴巴缓缓呼气 (6秒)", scale: 0.62, dur: 6000, tip: "把紧绷和酸痛顺着呼吸一起吐出去～" }
+    ];
+
+    function runBreathPhase(idx) {
+      if (!breathRunning) return;
+      const p = BREATH_PHASES[idx % BREATH_PHASES.length];
+      const ring = document.getElementById("breathRing");
+      ring.style.transition = `transform ${p.dur / 1000}s ease-in-out`;
+      ring.style.transform = `scale(${p.scale})`;
+      document.getElementById("breathCore").textContent = p.label;
+      document.getElementById("breathStatus").textContent = p.status;
+      document.getElementById("breathTip").textContent = p.tip;
+      playTone(idx % 3 === 0 ? 440 : idx % 3 === 1 ? 523 : 349, 0.25, "sine", 0.04);
+      breathTimer = setTimeout(() => runBreathPhase(idx + 1), p.dur);
+    }
+
+    document.getElementById("breathToggleBtn").addEventListener("click", () => {
+      breathRunning = !breathRunning;
+      const btn = document.getElementById("breathToggleBtn");
+      if (breathRunning) {
+        btn.textContent = "⏸️ 暂停呼吸";
+        runBreathPhase(0);
+      } else {
+        clearTimeout(breathTimer);
+        btn.textContent = "✨ 开启呼吸引导";
+        document.getElementById("breathRing").style.transform = "scale(0.65)";
+        document.getElementById("breathCore").textContent = "开始";
+        document.getElementById("breathStatus").textContent = "跟着暖光慢慢呼吸";
+        document.getElementById("breathTip").textContent = "肚子闷痛时，缓慢深呼气能帮助腹部肌肉放松，试试做 3 轮吧～";
+      }
+    });
+
+    /* =====================================================================
+       GAME: WHACK-A-CRAMP
+       ===================================================================== */
+    const MONSTERS = [
+      { emoji: "👿", name: "痛经小怪", pts: 10, hitText: "痛痛飞走啦！" },
+      { emoji: "🙇", name: "态度不好的小丁", pts: 25, boss: true, hitText: "小丁立正挨打！" },
+      { emoji: "🥤", name: "敷衍多喝热水", pts: 20, boss: true, hitText: "暴击！拒绝敷衍！" },
+      { emoji: "🌧️", name: "莫名委屈云", pts: 12, hitText: "委屈 -100！" },
+      { emoji: "🦴", name: "腰酸小恶魔", pts: 15, hitText: "腰酸退散！" },
+      { emoji: "🦉", name: "失眠夜猫子", pts: 12, hitText: "今晚睡香香！" }
+    ];
+
+    let gameActive = false;
+    let score = 0;
+    let combo = 0;
+    let timeLeft = 30;
+    let spawnTimer = null;
+    let countdownTimer = null;
+
+    function startGame() {
+      gameActive = true;
+      score = 0;
+      combo = 0;
+      timeLeft = 30;
+      document.getElementById("gameScore").textContent = "0";
+      document.getElementById("gameCombo").textContent = "0";
+      document.getElementById("gameTime").textContent = "30s";
+      document.getElementById("gameOverlay").style.display = "none";
+      document.querySelectorAll("#gameArena .monster").forEach((m) => m.remove());
+      playChime();
+
+      spawnMonster();
+      spawnTimer = setInterval(spawnMonster, 680);
+      countdownTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("gameTime").textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function spawnMonster() {
+      if (!gameActive) return;
+      const arena = document.getElementById("gameArena");
+      if (arena.querySelectorAll(".monster").length >= 5) return;
+      const spec = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+      const el = document.createElement("div");
+      el.className = "monster" + (spec.boss ? " boss" : "");
+      const x = 16 + Math.random() * 68;
+      const y = 20 + Math.random() * 60;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      el.innerHTML = `<div class="monster-body">${spec.emoji}</div><div class="monster-tag">${spec.name}</div>`;
+
+      const lifeTimer = setTimeout(() => {
+        if (el.parentNode) {
+          el.remove();
+          combo = 0;
+          document.getElementById("gameCombo").textContent = "0";
+        }
+      }, spec.boss ? 1450 : 1850);
+
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        clearTimeout(lifeTimer);
+        el.remove();
+        combo++;
+        const gained = spec.pts + Math.min(combo * 2, 20);
+        score += gained;
+        document.getElementById("gameScore").textContent = score;
+        document.getElementById("gameCombo").textContent = combo;
+        playBonk(spec.boss);
+
+        const arenaRect = arena.getBoundingClientRect();
+        const pop = document.createElement("div");
+        pop.className = "hit-pop";
+        pop.style.left = `${e.clientX - arenaRect.left}px`;
+        pop.style.top = `${e.clientY - arenaRect.top}px`;
+        pop.textContent = `${spec.hitText} +${gained}`;
+        arena.appendChild(pop);
+        setTimeout(() => pop.remove(), 860);
+
+        spawnParticles(e.clientX, e.clientY, spec.boss ? 14 : 7, ["✨", "💥", "💖", "🌸"]);
+      });
+
+      arena.appendChild(el);
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearInterval(spawnTimer);
+      clearInterval(countdownTimer);
+      document.querySelectorAll("#gameArena .monster").forEach((m) => m.remove());
+      if (score > state.bestScore) {
+        state.bestScore = score;
+        saveState();
+        document.getElementById("bestScore").textContent = score;
+      }
+      playChime();
+      const overlay = document.getElementById("gameOverlay");
+      document.getElementById("gameOverlayTitle").textContent = `太棒啦！打飞了 ${score} 点坏情绪 🎉`;
+      document.getElementById("gameOverlaySub").innerHTML =
+        `痛经小怪兽已经哭着逃跑了！<br/>奖励 ${state.gfName} 一个超甜的抱抱 🧸💖`;
+      document.getElementById("startGameBtn").textContent = "再来一局出气！";
+      overlay.style.display = "flex";
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, 28);
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", startGame);
+    document.getElementById("freeBonkBtn").addEventListener("click", () => {
+      const monsters = document.querySelectorAll("#gameArena .monster");
+      if (monsters.length) {
+        monsters.forEach((m) => {
+          const rect = m.getBoundingClientRect();
+          spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 10, ["💥", "✨", "💖"]);
+          m.remove();
+          score += 15;
+        });
+        document.getElementById("gameScore").textContent = score;
+        playChime();
+        showToast("全屏坏情绪已被一键清空！✨");
+      } else {
+        playPop();
+        spawnParticles(window.innerWidth / 2, window.innerHeight * 0.45, 18, ["💥", "🌸", "💖"]);
+        showToast("提前把附近的痛经小怪兽都赶跑啦！🧸");
+      }
+    });
+
+    /* =====================================================================
+       COUPONS
+       ===================================================================== */
+    function renderCoupons() {
+      const list = document.getElementById("couponList");
+      list.innerHTML = "";
+      let available = 0;
+
+      DEFAULT_CONFIG.coupons.forEach((c) => {
+        const isUsed = !!state.usedCoupons[c.id];
+        if (!isUsed) available++;
+
+        const card = document.createElement("div");
+        card.className = "coupon" + (isUsed ? " used" : "");
+        card.innerHTML = `
+          <div class="coupon-left">${c.emoji}</div>
+          <div class="coupon-body">
+            <div class="coupon-title">${c.title}</div>
+            <div class="coupon-desc">${c.desc}</div>
+            <div class="coupon-footer">
+              <span class="coupon-meta">有效期：${c.valid}</span>
+              <button class="mini-btn" data-cid="${c.id}">
+                ${isUsed ? "📩 再次发给他" : "立即使用"}
+              </button>
+            </div>
+          </div>
+          ${isUsed ? '<div class="stamp">已盖章生效</div>' : ""}
+        `;
+
+        card.querySelector("button").addEventListener("click", (e) => {
+          const rect = e.target.getBoundingClientRect();
+          const voucherMsg = `🎟️ 【生理期特权券核销通知】\n${state.gfName}刚刚使用了「${c.title}」${c.emoji}！\n特权说明：${c.desc}\n请 ${state.bfName} 收到后立刻响应，不许拖延哦～ 💌`;
+          if (!state.usedCoupons[c.id]) {
+            state.usedCoupons[c.id] = true;
+            saveState();
+            renderCoupons();
+            spawnParticles(rect.left, rect.top, 20, ["🎟️", "💖", "✨", c.emoji]);
+          }
+          copyText(voucherMsg, `「${c.title}」已生效并复制！快发给他兑现 💌`);
+        });
+
+        list.appendChild(card);
+      });
+
+      document.getElementById("couponCounter").textContent = `可用 ${available} 张`;
+    }
+
+    document.getElementById("resetCouponsBtn").addEventListener("click", () => {
+      state.usedCoupons = {};
+      saveState();
+      renderCoupons();
+      playChime();
+      showToast("男朋友已为你无限续费全部特权券！💖");
+    });
+
+    /* =====================================================================
+       WARM FOOD WHEEL
+       ===================================================================== */
+    const WHEEL_COLORS = ["#FFE3DC", "#FFF1CC", "#FDE2E4", "#E6F4EE", "#FCE8D5", "#F9DCE8", "#FFF5D6", "#EAE4F8"];
+    let wheelRotation = 0;
+    let wheelSpinning = false;
+    let lastWonFood = null;
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      const items = state.foods;
+      const arc = (Math.PI * 2) / items.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      items.forEach((item, i) => {
+        const start = i * arc - Math.PI / 2;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = "#FFFDFB";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#4A3531";
+        ctx.font = "bold 24px -apple-system, PingFang SC, Microsoft YaHei, sans-serif";
+        ctx.fillText(item.name.slice(0, 8), r - 24, 0);
+        ctx.restore();
+      });
+    }
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      playPop();
+
+      const items = state.foods;
+      const sliceDeg = 360 / items.length;
+      const winnerIdx = Math.floor(Math.random() * items.length);
+      // Calculate final rotation so winnerIdx lands at top pointer (0 deg)
+      const targetSliceCenter = winnerIdx * sliceDeg + sliceDeg / 2;
+      const desiredMod = (360 - targetSliceCenter + 360) % 360;
+      const currentMod = wheelRotation % 360;
+      const delta = (desiredMod - currentMod + 360) % 360;
+      wheelRotation += 360 * 5 + delta;
+
+      const canvas = document.getElementById("wheelCanvas");
+      canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+      setTimeout(() => {
+        wheelSpinning = false;
+        const won = items[winnerIdx];
+        lastWonFood = won;
+        document.getElementById("wheelResultTitle").textContent = `✨ 就决定吃：【${won.name}】！`;
+        document.getElementById("wheelResultSub").textContent = won.tip || "热乎乎的超级治愈，乖乖吃掉哦～";
+        document.getElementById("orderFoodBtn").style.display = "inline-flex";
+        playChime();
+        const rect = canvas.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ["🍲", "🧋", "✨", "💖"]);
+      }, 4300);
+    });
+
+    document.getElementById("orderFoodBtn").addEventListener("click", () => {
+      if (!lastWonFood) return;
+      copyText(
+        `🍲 【生理期暖胃点单】\n${state.gfName}刚刚用暖胃转盘抽中了「${lastWonFood.name}」！\n请 ${state.bfName} 帮忙安排热乎乎的一份吧～ 😋💕`,
+        "点单已复制！快发给男朋友投喂你 🍲"
+      );
+    });
+
+    document.getElementById("addFoodBtn").addEventListener("click", () => {
+      const input = document.getElementById("customFoodInput");
+      const val = input.value.trim();
+      if (!val) {
+        showToast("先输入一个想吃的暖暖美食吧～");
+        return;
+      }
+      state.foods.push({ name: val, tip: "你亲自点的专属想吃清单，必须安排！" });
+      saveState();
+      input.value = "";
+      drawWheel();
+      playPop();
+      showToast(`已把「${val}」加进转盘啦 ✨`);
+    });
+
+    /* =====================================================================
+       LOVE LETTERS & PLAYFUL COAX INTERACTION
+       ===================================================================== */
+    function getLetters() {
+      return [
+        state.customLetter,
+        `亲爱的${state.gfName}：\n来生理期的时候，身体其实正在默默消耗很多能量，所以觉得累、懒得动、想赖床，全都是最正常不过的事。\n不要责怪自己效率低，这几天你的唯一 KPI 就是吃暖一点、睡香一点。`,
+        `悄悄夸夸今天的${state.gfName}：\n就算有点不舒服，你还是那么可爱。皱着小眉头窝在被子里的样子，让我只想把全世界的暖宝宝和热奶茶都搬到你面前。`,
+        `给${state.gfName}的一份保证书：\n1. 绝不敷衍地说“多喝热水”\n2. 手机随时保持开机，秒回你的撒娇消息\n3. 只要你皱眉，我立刻启动哄哄程序\n—— 本保证书长期有效，盖章作数！`,
+        `等这几天过去，我们再去吃你最喜欢的美食、逛你想去的店。\n而现在嘛，让我安安静静陪着你，把不舒服的日子也过得软绵绵、甜丝丝的。`
+      ];
+    }
+
+    let letterIdx = 0;
+    function renderLetter() {
+      const letters = getLetters();
+      const idx = letterIdx % letters.length;
+      document.getElementById("letterText").textContent = letters[idx];
+      document.getElementById("letterIndexPill").textContent = `第 ${idx + 1} / ${letters.length} 封`;
+    }
+
+    document.getElementById("nextLetterBtn").addEventListener("click", (e) => {
+      letterIdx++;
+      renderLetter();
+      playPop();
+      spawnParticles(e.clientX, e.clientY, 10, ["💌", "✨", "🌸"]);
+    });
+
+    document.getElementById("hugExplosionBtn").addEventListener("click", () => {
+      playChime();
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          spawnParticles(
+            window.innerWidth * (0.25 + Math.random() * 0.5),
+            window.innerHeight * (0.3 + Math.random() * 0.35),
+            18,
+            ["🫂", "💖", "🧸", "✨", "🌸"]
+          );
+        }, i * 180);
+      }
+      showToast(`已向 ${state.gfName} 投递一吨软乎乎的抱抱！🫂💖`);
+    });
+
+    // Playful "Are you happier now?" interaction
+    const COAX_REPLIES = [
+      { emoji: "🥺", q: "真的还不开心嘛？那我再加一杯热奶茶！", noText: "还不够 😤" },
+      { emoji: "🧸", q: "加上 1 小时人工揉肚子 + 无条件听话呢？", noText: "再想想 🙄" },
+      { emoji: "🙏", q: "呜呜求求宝贝给个笑脸吧，我原地转圈圈卖萌！", noText: "就不点 😜" },
+      { emoji: "💖", q: "好吧，那左边那个按钮变这么大，你忍心不点吗～", noText: "点不动啦" }
+    ];
+    let coaxStep = 0;
+
+    document.getElementById("happyNoBtn").addEventListener("click", (e) => {
+      const item = COAX_REPLIES[Math.min(coaxStep, COAX_REPLIES.length - 1)];
+      coaxStep++;
+      document.getElementById("coaxEmoji").textContent = item.emoji;
+      document.getElementById("coaxQuestion").textContent = item.q;
+      e.target.textContent = item.noText;
+
+      const yesBtn = document.getElementById("happyYesBtn");
+      const scale = Math.min(1 + coaxStep * 0.14, 1.48);
+      yesBtn.style.transform = `scale(${scale})`;
+      e.target.style.transform = `scale(${Math.max(1 - coaxStep * 0.12, 0.68)})`;
+      playPop();
+    });
+
+    document.getElementById("happyYesBtn").addEventListener("click", () => {
+      playChime();
+      document.getElementById("coaxEmoji").textContent = "🥰";
+      document.getElementById("coaxQuestion").textContent = `耶！看到 ${state.gfName} 笑起来，全世界都晴天啦！`;
+      document.getElementById("coaxSub").textContent = "记得继续保暖哦，我随时都在你身边 ☀️💖";
+      document.getElementById("happyYesBtn").style.transform = "scale(1)";
+      document.getElementById("happyNoBtn").style.display = "none";
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          spawnParticles(
+            window.innerWidth * (0.2 + Math.random() * 0.6),
+            window.innerHeight * (0.25 + Math.random() * 0.4),
+            24,
+            ["🎆", "💖", "🌸", "✨", "🧸"]
+          );
+        }, i * 220);
+      }
+    });
+
+    /* =====================================================================
+       BOYFRIEND CUSTOMIZATION MODAL & ONE-CLICK HTML EXPORT
+       ===================================================================== */
+    const modal = document.getElementById("configModal");
+    document.getElementById("configBtn").addEventListener("click", () => {
+      document.getElementById("cfgGfName").value = state.gfName;
+      document.getElementById("cfgBfName").value = state.bfName;
+      document.getElementById("cfgCustomLetter").value = state.customLetter;
+      modal.classList.add("open");
+      playPop();
+    });
+    document.getElementById("closeConfigBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    function applyConfigFromModal() {
+      state.gfName = document.getElementById("cfgGfName").value.trim() || DEFAULT_CONFIG.gfName;
+      state.bfName = document.getElementById("cfgBfName").value.trim() || DEFAULT_CONFIG.bfName;
+      state.customLetter = document.getElementById("cfgCustomLetter").value.trim() || DEFAULT_CONFIG.customLetter;
+      saveState();
+      hydrateIdentity();
+      renderMoods();
+      renderLetter();
+    }
+
+    document.getElementById("saveConfigBtn").addEventListener("click", () => {
+      applyConfigFromModal();
+      modal.classList.remove("open");
+      playChime();
+      showToast("专属定制已保存生效 ✨");
+    });
+
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      applyConfigFromModal();
+      const customConfigObj = {
+        ...DEFAULT_CONFIG,
+        gfName: state.gfName,
+        bfName: state.bfName,
+        customLetter: state.customLetter,
+        foods: state.foods
+      };
+      const jsonStr = JSON.stringify(customConfigObj, null, 2)
+        .split("\n")
+        .map((line, i) => (i === 0 ? line : "    " + line))
+        .join("\n");
+      const baked = CLEAN_SOURCE_HTML.replace(
+        /const DEFAULT_CONFIG = \{[\s\S]*?\n[ \t]*\};/,
+        () => `const DEFAULT_CONFIG = ${jsonStr};`
+      );
+      const blob = new Blob([baked], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.gfName}的暖暖小窝.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      playChime();
+      showToast("定制版单文件 HTML 已导出！可直接发给她 📦");
+    });
+
+    /* =====================================================================
+       INIT
+       ===================================================================== */
+    const CLEAN_SOURCE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    hydrateIdentity();
+    renderMoods();
+    renderCoupons();
+    drawWheel();
+    renderLetter();
+  </script>
+</body>
+</html>
